@@ -73,7 +73,9 @@ public class HomeActivity extends Activity {
 
     @Override
     protected void onPause() {
-        video.pause();
+        // Släpp videoavkodaren helt när en annan app öppnas. Tv:n har bara ett fåtal
+        // avkodare, och en pausad video håller fast sin, så att t.ex. YouTube inte får någon.
+        video.stopNow();
         super.onPause();
     }
 
@@ -124,7 +126,7 @@ public class HomeActivity extends Activity {
         super.onWindowFocusChanged(hasFocus);
         // Pausa när något annat ligger över, t.ex. skärmsläckaren
         if (hasFocus) userActive();
-        else video.pause();
+        else video.stopNow();
     }
 
     @Override
