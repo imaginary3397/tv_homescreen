@@ -27,6 +27,8 @@ import java.util.Locale;
  * används de i stället, så att klipp kan provas utan att bygga om appen.
  *
  * Säsongsklipp: ett klipp med "halloween" i namnet spelas bara 24 oktober–1 november.
+ * Ett klipp med "jul" i namnet spelas bara 1 december–6 januari. Finns det minst
+ * MIN_CHRISTMAS_CLIPS julklipp spelas bara de under julen, annars blandas de med de vanliga.
  *
  * Obs: Sonys tv räknar pågående video som aktivitet. Därför stoppar HomeActivity videon när
  * hela slingan spelats en gång utan att fjärrkontrollen rörts, och visar en stillbild i stället (assets/stills, tas fram
@@ -36,6 +38,8 @@ final class BackgroundVideo implements TextureView.SurfaceTextureListener,
         MediaPlayer.OnCompletionListener, MediaPlayer.OnErrorListener {
 
     private static final String ASSET_DIR = "videos";
+    /** Så många julklipp behövs för att de ska ta över slingan helt under julen. */
+    private static final int MIN_CHRISTMAS_CLIPS = 4;
 
     /** Ett klipp: antingen en fil på tv:n eller en fil inbyggd i appen. */
     private static final class Clip {
@@ -160,12 +164,23 @@ final class BackgroundVideo implements TextureView.SurfaceTextureListener,
             }
         }
 
-        List<Clip> active = new ArrayList<>();
         boolean halloween = isHalloweenSeason();
+        boolean christmas = isChristmasSeason();
+        List<Clip> regular = new ArrayList<>();
+        List<Clip> julClips = new ArrayList<>();
         for (Clip c : clips) {
-            boolean seasonal = c.name.toLowerCase(Locale.ROOT).contains("halloween");
-            if (!seasonal || halloween) active.add(c);
+            String n = c.name.toLowerCase(Locale.ROOT);
+            if (n.contains("jul")) {
+                if (christmas) julClips.add(c);
+            } else if (n.contains("halloween")) {
+                if (halloween) regular.add(c);
+            } else {
+                regular.add(c);
+            }
         }
+
+        List<Clip> active = new ArrayList<>(julClips);
+        if (julClips.size() < MIN_CHRISTMAS_CLIPS) active.addAll(regular);
         Collections.sort(active, (a, b) -> a.name.compareToIgnoreCase(b.name));
         return active;
     }
@@ -181,6 +196,14 @@ final class BackgroundVideo implements TextureView.SurfaceTextureListener,
         int month = now.get(Calendar.MONTH);
         int day = now.get(Calendar.DAY_OF_MONTH);
         return (month == Calendar.OCTOBER && day >= 24) || (month == Calendar.NOVEMBER && day <= 1);
+    }
+
+    /** 1 december till och med 6 januari. */
+    private static boolean isChristmasSeason() {
+        Calendar now = Calendar.getInstance();
+        int month = now.get(Calendar.MONTH);
+        int day = now.get(Calendar.DAY_OF_MONTH);
+        return month == Calendar.DECEMBER || (month == Calendar.JANUARY && day <= 6);
     }
 
     /** Nästa klipp i namnordning efter det senast spelade, annars det första. */

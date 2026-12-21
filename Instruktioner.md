@@ -86,6 +86,8 @@ Klippen ligger i mappen `klipp/` i repot. De spelas i namnordning, `01_…`, `02
 
 **Säsongsklipp:** ett klipp med `halloween` i namnet spelas bara 24 oktober–1 november, till exempel `06b_halloween_pumpaasteroid.mp4`.
 
+**Julklipp:** ett klipp med `jul` i namnet spelas bara 1 december–6 januari, till exempel `jul05_granen.mp4`. Finns det minst fyra julklipp spelas bara julklippen under den tiden, i namnordning. Med färre blandas de med de vanliga klippen.
+
 **Prova utan att bygga om:** filer i `/sdcard/Android/data/se.hemma.startskarm/files/videos/` på tv:n används i stället för de inbyggda, så länge det ligger minst en fil där.
 
 ## Bra att veta
